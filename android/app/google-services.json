@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "412101211034",
+    "project_id": "docu-manager-b7ac2",
+    "storage_bucket": "docu-manager-b7ac2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:412101211034:android:c4252939f8b3b87f580023",
+        "android_client_info": {
+          "package_name": "com.example.docu_manager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5gqOsCB7d05BjDC5np5JcEuQdRnluCn0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
