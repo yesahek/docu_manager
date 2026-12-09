@@ -171,9 +171,22 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       );
     }
   }
+
+  String _searchQuery = '';
+  bool _newestFirst = true;
+
   @override
   Widget build(BuildContext context) {
     final documentState = ref.watch(documentControllerProvider);
+    final filteredDocumets = documentState.documents.where((document){
+      return document.name.toLowerCase().contains(_searchQuery.toLowerCase());
+    }).toList();
+
+    filteredDocumets.sort((a,b){
+      return _newestFirst
+          ? b.uploadedAt.compareTo(a.uploadedAt)
+          : a.uploadedAt.compareTo(b.uploadedAt);
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -212,6 +225,46 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      onChanged: (value){
+                        setState((){
+                          _searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search documents...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(32),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: _newestFirst
+                        ? 'Newest first'
+                        : 'Oldest first',
+                    onPressed: (){
+                      setState((){
+                        _newestFirst = !_newestFirst;
+                      });
+                    },
+                    icon: Icon(
+                      _newestFirst
+                      ? Icons.arrow_downward
+                          : Icons.arrow_upward,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16,),
               Text(
                 'Manage your documents',
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -359,39 +412,23 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-
               // documents list
               Expanded(
                 child: documentState.documents.isEmpty
                     ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.file_open_rounded,
-                              size: 56,
-                              color: Colors.grey.shade400,
-                            ),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'No documents found',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 18,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Your uploaded files will appear here.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.grey.shade500),
-                            ),
-                          ],
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            documentState.documents.isEmpty
+                                ? 'No documents yet. Upload your first document.'
+                                : 'No documents match your search.',
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       )
                     : ListView.separated(
                         itemBuilder: (context, index) {
-                          final document = documentState.documents[index];
+                          final document = filteredDocumets[index];
                           return InkWell(
                             //onTap: () => openDocument(document),
                             onTap: (){
@@ -467,7 +504,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                           );
                         },
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemCount: documentState.documents.length,
+                        itemCount: filteredDocumets.length,
                       ),
               ),
             ],
