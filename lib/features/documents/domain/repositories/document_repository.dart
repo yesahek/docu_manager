@@ -9,4 +9,9 @@ abstract class DocumentRepository {
     required void Function(double progress) onProgress,
 });
   Future<void> deleteDocument(String documentId);
+
+  Future<void> renameDocument({
+    required String documentId,
+    required String newName,
+});
 }

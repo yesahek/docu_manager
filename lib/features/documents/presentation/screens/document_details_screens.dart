@@ -46,7 +46,7 @@ class DocumentDetailsScreens extends ConsumerWidget {
   }
 
   Future<void> deleteDocument(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(context: context, builder: (DialogContext) {
+    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) {
       return AlertDialog(
         title: const Text('Delete Document?'),
         content: Text('Are you sure you want to delet "${document.name}"?'
@@ -69,12 +69,89 @@ class DocumentDetailsScreens extends ConsumerWidget {
     }
   }
 
+  Future<void> renameDocument(
+      BuildContext context,
+      WidgetRef ref,
+      ) async {
+    final controller = TextEditingController(
+      text: document.name,
+    );
+
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Rename document'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Document name',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = controller.text.trim();
+
+                if (value.isNotEmpty) {
+                  Navigator.pop(dialogContext, value);
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+
+    controller.dispose();
+
+    if (newName == null || newName.isEmpty || !context.mounted) {
+      return;
+    }
+
+    await ref.read(documentControllerProvider.notifier).renameDocument(
+      documentId: document.id,
+      newName: newName,
+    );
+
+    if (!context.mounted) return;
+
+    final error = ref.read(documentControllerProvider).errorMessage;
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Document renamed.')),
+    );
+
+    Navigator.pop(context);
+  }
+
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Document details'),
+        actions: [
+          IconButton(
+            tooltip: 'Rename document',
+            onPressed: ()=> renameDocument(context,ref),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),

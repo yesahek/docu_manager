@@ -24,4 +24,8 @@ class DocumentRepositoryImpl implements DocumentRepository {
     return dataSource.getDocuments();
   }
 
+  @override
+  Future<void> renameDocument({required String documentId, required String newName}) {
+    return dataSource.renameDocument(documentId: documentId, newName: newName);
+  }
 }

@@ -7,6 +7,7 @@ import '../../data/repositories/document_repository_impl.dart';
 import '../../domain/repositories/document_repository.dart';
 import '../../domain/usecases/delete_document_usecase.dart';
 import '../../domain/usecases/get_documents_usecase.dart';
+import '../../domain/usecases/rename_document.dart';
 import '../../domain/usecases/upload_document.dart';
 
 // final mockDocumentDatasourceProvider = Provider<MockDocumentDatasource>((ref){
@@ -32,3 +33,6 @@ final deleteDocumentUseCaseProvider = Provider<DeleteDocumentUsecase>((ref){
   return DeleteDocumentUsecase(ref.watch(documentRepositoryProvider));
 });
 
+final renameDocumentUseCaseProvider = Provider<RenameDocument>((ref){
+  return RenameDocument(ref.watch(documentRepositoryProvider));
+});

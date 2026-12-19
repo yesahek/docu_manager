@@ -46,7 +46,12 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(documentControllerProvider.notifier).loadDocuments();
+    
+    Future.microtask((){
+      if(!mounted)return;
+      ref.read(documentControllerProvider.notifier).loadDocuments();
+      });
+
   }
 
   // pickDocument
@@ -222,8 +227,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: ListView(
+            padding: const EdgeInsets.all(01),
             children: [
               Row(
                 children: [
@@ -379,7 +384,6 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   ),
                 ),
               ],
-
               // upload progress
               if (documentState.isUploading) ...[
                 const SizedBox(height: 20),
@@ -413,100 +417,100 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
               ),
               const SizedBox(height: 12),
               // documents list
-              Expanded(
-                child: documentState.documents.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            documentState.documents.isEmpty
-                                ? 'No documents yet. Upload your first document.'
-                                : 'No documents match your search.',
-                            textAlign: TextAlign.center,
-                          ),
+              documentState.documents.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          documentState.documents.isEmpty
+                              ? 'No documents yet. Upload your first document.'
+                              : 'No documents match your search.',
+                          textAlign: TextAlign.center,
                         ),
-                      )
-                    : ListView.separated(
-                        itemBuilder: (context, index) {
-                          final document = filteredDocumets[index];
-                          return InkWell(
-                            //onTap: () => openDocument(document),
-                            onTap: (){
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => DocumentDetailsScreens(document: document),
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(16),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: getFileColor(document.name)
-                                          .withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Icon(
-                                      getFileIcon(document.name),
-                                      color: getFileColor(document.name),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          document.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          formatFilesize(document.size),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey.shade600,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Remove document',
-                                    onPressed: () {
-                                      ref
-                                          .read(
-                                            documentControllerProvider.notifier,
-                                          )
-                                          .removeDocument(document.id);
-                                    },
-                                    icon: Icon(Icons.delete_outline_rounded),
-                                    color: Colors.grey,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemCount: filteredDocumets.length,
                       ),
-              ),
+                    )
+                  : ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final document = filteredDocumets[index];
+                        return InkWell(
+                          //onTap: () => openDocument(document),
+                          onTap: (){
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => DocumentDetailsScreens(document: document),
+                              ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: getFileColor(document.name)
+                                        .withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    getFileIcon(document.name),
+                                    color: getFileColor(document.name),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        document.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        formatFilesize(document.size),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Remove document',
+                                  onPressed: () {
+                                    ref
+                                        .read(
+                                          documentControllerProvider.notifier,
+                                        )
+                                        .removeDocument(document.id);
+                                  },
+                                  icon: Icon(Icons.delete_outline_rounded),
+                                  color: Colors.grey,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemCount: filteredDocumets.length,
+                    ),
             ],
           ),
         ),

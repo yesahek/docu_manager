@@ -40,16 +40,20 @@ class LocalDocumentDatasource {
 
     await preferences.setString(_metadata, jsonString);
   }
-  Future<UploadedDocumentModel> upload({required PlatformFile file, required void Function(double progress) onProgress,}) async {
+
+  Future<UploadedDocumentModel> upload({
+    required PlatformFile file,
+    required void Function(double progress) onProgress,
+  }) async {
     final sourcePath = file.path;
 
-    if (sourcePath == null){
+    if (sourcePath == null) {
       throw Exception('Could not access the selected file');
     }
 
     final sourceFile = File(sourcePath);
 
-    if(!await sourceFile.exists()){
+    if (!await sourceFile.exists()) {
       throw Exception('Selected file no longer exists');
     }
 
@@ -68,26 +72,32 @@ class LocalDocumentDatasource {
     var copiedBytes = 0;
 
     try {
-      await for (final chunk in sourceFile.openRead()){
+      await for (final chunk in sourceFile.openRead()) {
         sink.add(chunk);
         copiedBytes += chunk.length;
 
         final progress = copiedBytes / totalBytes == 0
-        ? 1.0
-        : copiedBytes / totalBytes;
+            ? 1.0
+            : copiedBytes / totalBytes;
 
         onProgress(progress.clamp(0.0, 1.0));
       }
       await sink.flush();
       await sink.close();
-    } catch (_){
+    } catch (_) {
       await sink.close();
-      if(await destinationFile.exists()){
+      if (await destinationFile.exists()) {
         await destinationFile.delete();
       }
       rethrow;
     }
-    final document = UploadedDocumentModel(id: id, name: file.name, size: totalBytes, uploadedAt: DateTime.now(), localPath: destinationPath);
+    final document = UploadedDocumentModel(
+      id: id,
+      name: file.name,
+      size: totalBytes,
+      uploadedAt: DateTime.now(),
+      localPath: destinationPath,
+    );
     final documents = await getDocuments();
     documents.insert(0, document);
 
@@ -95,16 +105,40 @@ class LocalDocumentDatasource {
     return document;
   }
 
-  Future<void> deleteDocument (String id) async{
+  Future<void> deleteDocument(String id) async {
     final documents = await getDocuments();
-    final document = documents.firstWhere((item)=> item.id == id,);
+    final document = documents.firstWhere((item) => item.id == id);
     final file = File(document.localPath);
 
-    if(await file.exists()){
+    if (await file.exists()) {
       await file.delete();
     }
 
-    documents.removeWhere((item)=> item.id == id);
+    documents.removeWhere((item) => item.id == id);
+    await _saveDocuments(documents);
+  }
+
+  Future<void> renameDocument({
+    required String documentId,
+    required String newName,
+  }) async {
+    final documents = await getDocuments();
+
+    final index = documents.indexWhere(
+          (document) => document.id == documentId,
+    );
+
+    if (index == -1) {
+      throw Exception('Document not found.');
+    }
+
+    final updatedMap = documents[index].toMap()
+      ..['name'] = newName;
+
+    final updatedDocument = UploadedDocumentModel.fromMap(updatedMap);
+
+    documents[index] = updatedDocument;
+
     await _saveDocuments(documents);
   }
 }

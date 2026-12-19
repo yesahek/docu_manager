@@ -105,4 +105,41 @@ class DocumentController extends Notifier<DocumentState> {
       state = state.copyWith(errorMessage: e.toString());
     }
   }
+
+  Future<void> renameDocument({
+    required String documentId,
+    required String newName,
+  }) async {
+    try {
+      final renameDocument = ref.read(
+        renameDocumentUseCaseProvider,
+      );
+
+      await renameDocument(documentId,newName
+      );
+
+      final updatedDocuments = state.documents.map((document) {
+        if (document.id != documentId) {
+          return document;
+        }
+
+        return UploadedDocument(
+          id: document.id,
+          name: newName,
+          size: document.size,
+          uploadedAt: document.uploadedAt,
+          localPath: document.localPath,
+        );
+      }).toList();
+
+      state = state.copyWith(
+        documents: updatedDocuments,
+        errorMessage: null,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        errorMessage: 'Could not rename document: $e',
+      );
+    }
+  }
 }
